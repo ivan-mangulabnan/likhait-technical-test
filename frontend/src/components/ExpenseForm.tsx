@@ -2,11 +2,12 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { fetchCategories } from "../services/api";
+import { CategoryForm } from "./CategoryForm";
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -27,6 +28,28 @@ export function ExpenseForm({
       onSubmit,
     });
 
+  const [categories, setCategories] = useState<{ id: number; name: string }[]>([]);
+  const [showCategoryForm, setShowCategoryForm] = useState(false);
+
+  useEffect(() => {
+    loadCategories();
+  }, []);
+
+  const loadCategories = async () => {
+    try {
+      const cats = await fetchCategories();
+      setCategories(cats);
+    } catch (err) {
+      console.error("Failed to load categories:", err);
+    }
+  };
+
+  const handleCategorySuccess = (newCategory: { id: number; name: string }) => {
+    setCategories((prev) => [...prev, newCategory].sort((a, b) => a.name.localeCompare(b.name)));
+    handleChange("category", newCategory.name);
+    setShowCategoryForm(false);
+  };
+
   const formStyle: React.CSSProperties = {
     display: "flex",
     flexDirection: "column",
@@ -39,9 +62,19 @@ export function ExpenseForm({
     marginTop: "0.5rem",
   };
 
-  const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
-    value: category,
-    label: category,
+  const categoryRowStyle: React.CSSProperties = {
+    display: "flex",
+    gap: "1rem",
+    alignItems: "flex-end",
+  };
+
+  const categorySelectStyle: React.CSSProperties = {
+    flex: 1,
+  };
+
+  const categoryOptions = categories.map((c) => ({
+    value: c.name,
+    label: c.name,
   }));
 
   return (
@@ -69,15 +102,35 @@ export function ExpenseForm({
         required
       />
 
-      <SelectBox
-        label="Category"
-        options={categoryOptions}
-        value={formData.category}
-        onChange={(e) => handleChange("category", e.target.value)}
-        error={errors.category}
-        fullWidth
-        required
-      />
+      <div style={categoryRowStyle}>
+        <div style={categorySelectStyle}>
+          <SelectBox
+            label="Category"
+            options={categoryOptions}
+            value={formData.category}
+            onChange={(e) => handleChange("category", e.target.value)}
+            error={errors.category}
+            fullWidth
+            required
+          />
+        </div>
+        {!showCategoryForm && (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => setShowCategoryForm(true)}
+          >
+            + New
+          </Button>
+        )}
+      </div>
+
+      {showCategoryForm && (
+        <CategoryForm
+          onSuccess={handleCategorySuccess}
+          onCancel={() => setShowCategoryForm(false)}
+        />
+      )}
 
       <TextField
         label="Date"
