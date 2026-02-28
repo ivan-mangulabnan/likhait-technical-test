@@ -29,6 +29,20 @@ export function formatDate(date: Date): string {
 }
 
 /**
+ * Get today's date as YYYY-MM-DD string
+ */
+export function getTodayString(): string {
+  return formatDate(new Date());
+}
+
+/**
+ * Returns true if the given YYYY-MM-DD string is a future date
+ */
+export function isFutureDate(dateStr: string): boolean {
+  return dateStr > getTodayString();
+}
+
+/**
  * Get days in month
  */
 export function getDaysInMonth(year: number, month: number): number {
