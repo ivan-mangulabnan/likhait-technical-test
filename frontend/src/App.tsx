@@ -17,6 +17,8 @@ function App() {
     flex: 1,
     marginLeft: isSidebarCollapsed ? "80px" : "360px",
     transition: "margin-left 0.3s ease",
+    overflowX: "hidden",
+    maxWidth: isSidebarCollapsed ? "calc(100vw - 80px)" : "calc(100vw - 360px)",
   };
 
   const handleToggleSidebar = () => {
